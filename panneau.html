@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="robots" content="noindex">
+<title>Notes</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div></div>
+
+<div class="login" id="login">
+  <h1 style="font-family:Righteous,system-ui,sans-serif;margin:0">Panneau</h1>
+  <p class="status">Entre le code affiché dans les paramètres du jeu (appui long sur le logo).</p>
+  <input class="input" id="roomCode" placeholder="CODE" maxlength="12" autocapitalize="characters" style="text-align:center;font-size:24px;letter-spacing:.2em">
+  <button class="btn primary" id="go">Se connecter</button>
+</div>
+
+<div class="panel-app" id="app" hidden>
+  <div class="p-head">
+    <h1>Panneau</h1>
+    <div class="status" id="conn"></div>
+  </div>
+
+  <!-- DIRECT -->
+  <section class="p-tab active" data-tab="live">
+    <div class="live" id="live"></div>
+    <h2>Prochains tours forcés</h2>
+    <ul class="items" id="liveQueue"></ul>
+    <button class="btn" data-goto="queue">+ Forcer un tour</button>
+    <h2>Historique</h2>
+    <ul class="items" id="history"></ul>
+  </section>
+
+  <!-- FILE FORCÉE -->
+  <section class="p-tab" data-tab="queue">
+    <h2>Forcer le prochain tour</h2>
+    <div class="glass" style="display:flex;flex-direction:column;gap:12px">
+      <div class="field">
+        <label>Joueur tiré</label>
+        <select id="qPlayer"></select>
+        <input class="input" id="qPlayerOther" placeholder="Nom du joueur (s’il n’est pas encore dans la partie)" hidden>
+      </div>
+      <div class="field">
+        <label>S’il choisit <span style="color:#ff8ae9">ACTION</span></label>
+        <select id="qA"></select>
+        <textarea class="input" id="qAText" placeholder="Ex : {joueur} doit compter jusqu'à 3" hidden></textarea>
+      </div>
+      <div class="field">
+        <label>S’il choisit <span style="color:#8ff2ff">VÉRITÉ</span></label>
+        <select id="qV"></select>
+        <textarea class="input" id="qVText" placeholder="Ex : Qui te plaît ici ?" hidden></textarea>
+      </div>
+      <button class="btn primary" id="qAdd">Ajouter à la file</button>
+    </div>
+    <h2>File d’attente (dans l’ordre)</h2>
+    <ul class="items" id="queueList"></ul>
+  </section>
+
+  <!-- CARTES -->
+  <section class="p-tab" data-tab="cards">
+    <h2>Nouvelle carte</h2>
+    <div class="glass" style="display:flex;flex-direction:column;gap:12px">
+      <div class="seg" id="cType"><button data-v="action" class="on">Action</button><button data-v="verite">Vérité</button></div>
+      <div class="field">
+        <textarea class="input" id="cText" placeholder="Ex : ... doit compter jusqu'à 3   (« ... » = le joueur tiré)"></textarea>
+        <div class="chips" id="chips">
+          <button class="chip" data-ins="{joueur}">{joueur}</button>
+          <button class="chip" data-ins="{autre}">{autre}</button>
+          <button class="chip" data-ins="{autre_oppose}">{autre_oppose}</button>
+          <button class="chip" data-ins="{autre_h}">{autre_h}</button>
+          <button class="chip" data-ins="{autre_f}">{autre_f}</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1">
+          <label>Pour qui ?</label>
+          <select id="cTarget"></select>
+        </div>
+        <div class="field" style="flex:1">
+          <label>Niveau</label>
+          <select id="cLevel"><option value="all">Les deux</option><option value="soft">Soft</option><option value="epice">Épicé</option></select>
+        </div>
+      </div>
+      <input class="input" id="cTargetOther" placeholder="Nom du joueur ciblé" hidden>
+      <label class="switch"><span>Garder inactive<br><span class="status">Elle ne sortira pas tant que tu ne l’actives pas</span></span><input type="checkbox" id="cInactive"></label>
+      <button class="btn primary" id="cAdd">Ajouter la carte</button>
+    </div>
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+      <div class="seg" id="cFilter"><button data-v="all" class="on">Toutes</button><button data-v="action">Actions</button><button data-v="verite">Vérités</button></div>
+      <div class="seg" id="cState"><button data-v="all" class="on">Tout</button><button data-v="active">En jeu</button><button data-v="inactive">Inactives</button><button data-v="used">Passées</button></div>
+    </div>
+    <div class="counter" id="cCount"></div>
+    <button class="btn" id="activateAll" hidden>Activer toutes les cartes inactives</button>
+    <ul class="items" id="cardList"></ul>
+    <div class="row">
+      <button class="btn" id="exportBtn" style="flex:1">Exporter mes cartes</button>
+      <label class="btn" style="flex:1">Importer<input type="file" id="importFile" accept=".json" hidden></label>
+    </div>
+  </section>
+
+  <!-- PROBABILITÉS -->
+  <section class="p-tab" data-tab="players">
+    <h2>Joueurs</h2>
+    <p class="status" style="margin:0">Niveau des cartes : « Partie » suit le niveau général, sinon le joueur ne reçoit que des cartes Soft ou Épicées. Chances : ×0 = jamais tiré au hasard · ×1 = normal · ×5 = très souvent. La file forcée passe toujours en premier. Un joueur ne peut pas être tiré deux fois de suite au hasard.</p>
+    <div id="weights" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="btn" id="resetW">Tout remettre à ×1</button>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <section class="p-tab" data-tab="settings">
+    <h2>Partie</h2>
+    <div class="field"><label>Niveau</label><div class="seg" id="sLevel"><button data-v="soft">Soft</button><button data-v="epice">Épicé</button></div></div>
+    <label class="switch"><span>Utiliser uniquement mes cartes<br><span class="status">Désactive les cartes intégrées</span></span><input type="checkbox" id="onlyCustom"></label>
+    <label class="switch"><span>Lire les cartes à voix haute<br><span class="status">Sur le téléphone de jeu, quand la carte se retourne</span></span><input type="checkbox" id="sVoice"></label>
+    <div class="field"><label>Vitesse de la voix : <span id="sRateV"></span></label><input type="range" id="sRate" min="0.7" max="1.4" step="0.05"></div>
+    <button class="btn" id="sResetUsed">Remettre toutes les cartes passées en jeu</button>
+    <button class="btn" id="sClearHist">Effacer l’historique</button>
+    <h2>Connexion</h2>
+    <button class="btn danger" id="logout">Changer de code</button>
+  </section>
+</div>
+
+<nav class="nav" id="nav" hidden>
+  <button data-goto="live" class="on"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>Direct</button>
+  <button data-goto="queue"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l3 3-3 3"/></svg><span>File <span class="badge" id="qBadge" hidden></span></span></button>
+  <button data-goto="cards"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M19 7v12a2 2 0 0 1-2 2H8"/></svg>Cartes</button>
+  <button data-goto="players"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Joueurs</button>
+  <button data-goto="settings"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Réglages</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Action ou Vérité</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- Écran joueurs -->
+<section class="screen active" id="s-setup">
+  <h1 class="logo" id="logo"><span class="n-pink">ACTION</span><small>OU</small><span class="n-cyan">VÉRITÉ</span></h1>
+
+  <div class="glass">
+    <form class="add-row" id="addForm" autocomplete="off">
+      <input id="pname" placeholder="Prénom du joueur" maxlength="20">
+      <button class="btn-add" type="submit" aria-label="Ajouter">+</button>
+    </form>
+    <div class="seg gender-row" id="gseg">
+      <button type="button" data-g="H" class="on">Homme</button>
+      <button type="button" data-g="F">Femme</button>
+      <button type="button" data-g="A">Autre</button>
+    </div>
+    <ul class="plist" id="plist"></ul>
+  </div>
+
+  <div class="levels">
+    <button class="lvl" data-l="soft"><b>Soft</b><span>Entre potes, tranquille</span></button>
+    <button class="lvl" data-l="epice"><b>Épicé 🌶️</b><span>Ça pique un peu plus</span></button>
+  </div>
+
+  <button class="btn-big" id="start">Lancer la partie</button>
+  <p class="hint" id="startHint">Ajoute au moins 2 joueurs</p>
+</section>
+
+<!-- Écran de jeu -->
+<section class="screen" id="s-play">
+  <header class="topbar">
+    <button class="icon" id="btnPlayers" aria-label="Joueurs">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.4 3.5 5.2"/></svg>
+    </button>
+    <div class="mini-logo" id="miniLogo"><span class="p">A</span> · <span class="c">V</span></div>
+    <div class="turn" id="turnNo"></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="roulette">
+      <div class="lbl">Qui va jouer ?</div>
+      <div class="r-box" id="rBox"><div class="r-name" id="rName"></div></div>
+    </div>
+    <div class="choose">
+      <p class="who" id="who"></p>
+      <div class="choices">
+        <button class="choice action" data-c="action">ACTION</button>
+        <button class="choice verite" data-c="verite">VÉRITÉ</button>
+      </div>
+    </div>
+    <div class="card3d" id="card">
+      <div class="inner">
+        <div class="face back">?</div>
+        <div class="face front">
+          <div class="ctype" id="cType"></div>
+          <div class="cplayer" id="cPlayer"></div>
+          <p class="ctext" id="cText"></p>
+          <button class="replay" id="replay" aria-label="Relire la carte"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-big" id="next">Tour suivant</button>
+</section>
+
+<!-- Paramètres (appui long sur le logo) -->
+<div class="sheet" id="secret">
+  <div class="sheet-card">
+    <h3>Paramètres</h3>
+    <div class="status" id="conn"></div>
+    <div class="row">
+      <input class="input" id="roomInput" maxlength="12" autocapitalize="characters">
+      <button class="btn" id="saveRoom">Changer</button>
+    </div>
+    <a class="btn" id="openPanel" target="_blank">Ouvrir le panneau sur cet appareil</a>
+    <button class="btn danger" id="resetUsed">Remettre toutes les cartes en jeu</button>
+    <button class="btn primary" id="closeSecret">Fermer</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
